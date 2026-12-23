@@ -1,6 +1,13 @@
 {
   "pack": {
-    "description": "DarkModeEverywhere resources",
-    "pack_format": 8
+    "description": "Dark Mode Everywhere experimental Fabric 26.4 resources",
+    "min_format": [
+      104,
+      0
+    ],
+    "max_format": [
+      104,
+      0
+    ]
   }
 }

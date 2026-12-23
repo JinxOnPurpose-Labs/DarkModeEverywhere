@@ -1,20 +1,11 @@
 package com.buuz135.darkmodeeverywhere;
 
-import net.fabricmc.api.ModInitializer;
-import net.minecraftforge.api.ModLoadingContext;
-import net.minecraftforge.api.fml.event.config.ModConfigEvent;
-import net.minecraftforge.fml.config.ModConfig;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-public class DarkModeEverywhere implements ModInitializer {
-
-    // Directly reference a log4j logger.
-    public static final Logger LOGGER = LogManager.getLogger();
-
-    public void onInitialize() {
-        ModLoadingContext.registerConfig("darkmodeeverywhere", ModConfig.Type.CLIENT, DarkConfig.CLIENT.SPEC);
-        ModConfigEvent.RELOADING.register(DarkConfig.CLIENT::onConfigReload);
-    }
-
+/** Personal experimental port; upstream copyright and MIT license retained. */
+public final class DarkModeEverywhere {
+    public static final Logger LOGGER = LoggerFactory.getLogger("darkmodeeverywhere");
+    public static final String[] MODES = {"Off", "Perfect Dark", "Less Perfect Dark", "Toasted Light"};
+    private DarkModeEverywhere() {}
 }

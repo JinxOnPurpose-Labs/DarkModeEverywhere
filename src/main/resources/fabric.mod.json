@@ -2,21 +2,27 @@
   "schemaVersion": 1,
   "id": "darkmodeeverywhere",
   "version": "${version}",
-  "name": "DarkModeEverywhere",
-  "description": "Dark Mode GUIs Everywhere",
+  "name": "Dark Mode Everywhere (Personal 26.4 Port)",
+  "description": "Experimental personal Fabric 26.4 port. GUI shader darkening; no server component.",
   "authors": [
     "Buuz135",
-    "AlphaMode"
+    "AlphaMode",
+    "JinxOnPurpose (experimental 26.4 port)"
   ],
+  "license": "MIT",
+  "environment": "client",
   "entrypoints": {
-    "main": [
-      "com.buuz135.darkmodeeverywhere.DarkModeEverywhere"
-    ],
     "client": [
       "com.buuz135.darkmodeeverywhere.ClientProxy"
     ]
   },
   "mixins": [
     "darkmodeeverywhere.mixins.json"
-  ]
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "=26.4",
+    "java": ">=25",
+    "fabric-api": ">=0.170.1"
+  }
 }

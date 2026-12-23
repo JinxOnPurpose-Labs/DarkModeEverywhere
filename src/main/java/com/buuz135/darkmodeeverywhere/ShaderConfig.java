@@ -1,87 +1,36 @@
 package com.buuz135.darkmodeeverywhere;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import net.minecraft.resources.ResourceLocation;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.resources.Identifier;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Optional;
 
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-
-public class ShaderConfig {
-
-    private List<Value> shaders;
-    private int version;
-    private String selectedShader;
-
-    public ShaderConfig() {
-        this.shaders = new ArrayList<>();
-        this.version = 1;
-        this.shaders.add(new Value(new ResourceLocation("darkmodeeverywhere", "perfect_dark"), "Perfect Dark", 16777215));
-        this.shaders.add(new Value(new ResourceLocation("darkmodeeverywhere", "less_perfect_dark"), "Less Perfect Dark", 16777215));
-        this.shaders.add(new Value(new ResourceLocation("darkmodeeverywhere", "toasted_light"), "Toasted Light Mode", 16777215));
-        this.selectedShader = null;
+/** Preserve vanilla RenderPearl pipeline layout/state; replace only its fragment shader. */
+public final class ShaderConfig {
+    private static final Map<GuiPipeline, GuiPipeline[]> CACHE = new IdentityHashMap<>();
+    private static final String[] SHADERS = {"", "perfect_dark", "less_perfect_dark", "toasted_light"};
+    public static GuiPipeline pipeline(GuiPipeline original, int mode) {
+        GuiPipeline[] modes = CACHE.computeIfAbsent(original, key -> new GuiPipeline[4]);
+        if (modes[mode] == null) modes[mode] = GuiPipeline.of(() -> copy(original.pipeline(), mode));
+        return modes[mode];
     }
-
-    public List<Value> getShaders() {
-        return shaders;
+    private static RenderPipeline copy(RenderPipeline original, int mode) {
+        ColorTargetState[] colors = original.getColorTargetStates().toArray(ColorTargetState[]::new);
+        RenderPipeline.Snippet state = new RenderPipeline.Snippet(
+            original.getShaders(), Optional.of(original.getShaderDefines()),
+            Optional.of(original.getBindGroupLayouts()), colors, colors.length,
+            Optional.ofNullable(original.getDepthStencilState()), Optional.of(original.getPolygonMode()),
+            Optional.of(original.isCull()), original.getVertexFormatBindings().toArray(VertexFormat[]::new),
+            Optional.of(original.getPrimitiveTopology()), original.pushConstantSize());
+        Identifier id = original.getLocation();
+        return RenderPipeline.builder(state)
+            .withLocation(Identifier.fromNamespaceAndPath("darkmodeeverywhere", "pipeline/" + id.getNamespace() + "/" + id.getPath() + "/" + mode))
+            .withFragmentShader(Identifier.fromNamespaceAndPath("darkmodeeverywhere", "core/" + SHADERS[mode]))
+            .build();
     }
-
-    public void setSelectedShader(ResourceLocation resourceLocation){
-        if (resourceLocation == null){
-            selectedShader = null;
-        } else {
-            selectedShader = resourceLocation.toString();
-        }
-        new Thread(() -> {
-            createDefault(new File("config" + File.separator + "darkmodeeverywhereshaders.json"));
-        }).start();
-    }
-
-    public String getSelectedShader() {
-        return selectedShader;
-    }
-
-    public static void load(){
-        File file = new File("config" + File.separator + "darkmodeeverywhereshaders.json");
-        if (!file.exists()){
-            createDefault(file);
-        }
-        Gson gson = new GsonBuilder().setPrettyPrinting().create();
-        try {
-            FileReader reader = new FileReader(file);
-            ClientProxy.CONFIG = gson.fromJson(reader, ShaderConfig.class);
-            reader.close();
-        } catch (Exception e) {
-            e.printStackTrace();
-            createDefault(file);
-        }
-    }
-
-    private static void createDefault(File file){
-        Gson gson = new GsonBuilder().setPrettyPrinting().create();
-        try {
-            FileWriter fileWriter = new FileWriter(file);
-            gson.toJson(ClientProxy.CONFIG, fileWriter);
-            fileWriter.close();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public class Value{
-
-        public String resourceLocation;
-        public String displayName;
-        public int darkColorReplacement;
-
-        public Value(ResourceLocation resourceLocation, String displayName, int darkColorReplacement) {
-            this.resourceLocation = resourceLocation.toString();
-            this.displayName = displayName;
-            this.darkColorReplacement = darkColorReplacement;
-        }
-    }
+    private ShaderConfig() {}
 }
