@@ -9,7 +9,7 @@ The original mod's saturation-sensitive GUI shaders have been adapted to Minecra
 - **Minecraft Java 26.4 exactly.** Other releases, including 26.4.1, are not claimed as tested.
 - **Java 25**.
 - **Fabric Loader 0.20.1 or newer**.
-- **Fabric API 0.170.1+26.4.1**, which is also listed for 26.4. Other API versions are untested.
+- **Fabric API 0.169.4 or newer** for 26.4. Compatibility builds are checked against the exact `0.169.4+26.4.1` package; the original build was tested with `0.170.1+26.4.1`. Both packages are listed for 26.4.
 
 Use a **duplicated launcher instance** for the first attempt. Keep just one `darkmodeeverywhere` mod installed in that instance. Do not replace the original instance or experiment on your only copy of a world.
 
@@ -62,7 +62,7 @@ On Windows:
 Output:
 
 ```text
-build/libs/dark-mode-everywhere-fabric-26.4-1.0.0-jinx.1.jar
+build/libs/dark-mode-everywhere-fabric-26.4-1.0.1-jinx.1.jar
 ```
 
 `./gradlew policyTest` runs the mode/color regression tests. `./gradlew runClient` starts an isolated development client; it is not required to use the built JAR. Minecraft assets and build dependencies are downloaded from their normal providers.

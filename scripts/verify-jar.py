@@ -8,7 +8,7 @@ import sys
 import zipfile
 
 root = pathlib.Path(__file__).resolve().parents[1]
-jar = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'build/libs/dark-mode-everywhere-fabric-26.4-1.0.0-jinx.1.jar'
+jar = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'build/libs/dark-mode-everywhere-fabric-26.4-1.0.1-jinx.1.jar'
 with zipfile.ZipFile(jar) as archive:
     assert archive.testzip() is None, 'Archive integrity failure'
     names = archive.namelist()
@@ -18,8 +18,9 @@ with zipfile.ZipFile(jar) as archive:
     assert 'META-INF/mods.toml' not in names, 'Obsolete Forge metadata must not be shipped'
     mod = json.loads(archive.read('fabric.mod.json'))
     assert mod['id'] == 'darkmodeeverywhere' and mod['environment'] == 'client'
-    assert mod['version'] == '1.0.0-jinx.1'
-    assert mod['depends'] == {'fabricloader': '>=0.20.1', 'minecraft': '=26.4', 'java': '>=25', 'fabric-api': '>=0.170.1'}
+    profiles = {'1.0.0-jinx.1': '>=0.170.1', '1.0.1-jinx.1': '>=0.169.4'}
+    assert mod['version'] in profiles and jar.name.endswith('-' + mod['version'] + '.jar')
+    assert mod['depends'] == {'fabricloader': '>=0.20.1', 'minecraft': '=26.4', 'java': '>=25', 'fabric-api': profiles[mod['version']]}
     assert archive.read('LICENSE_darkmodeeverywhere') == (root / 'LICENSE').read_bytes()
     mixins = json.loads(archive.read('darkmodeeverywhere.mixins.json'))
     assert mixins['required'] and mixins['injectors']['defaultRequire'] == 1

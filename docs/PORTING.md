@@ -21,3 +21,11 @@ The initial automatic readiness check misread the Minecraft-font `DME` label as 
 - Complete feature parity with the later1.20.1 binary, including custom shader JSON registration and configurable button placement.
 
 Source and the exact personal-test JAR are in this fork. No upstream pull request, third-party mod publication or account/service migration is part of this task.
+
+## 1.0.1-jinx.1: Fabric API compatibility correction
+
+The first JAR required Fabric API0.170.1 because that was the build/test version, not because the port actually needed an API introduced there. This unnecessarily blocked the installed `0.169.4+26.4.1` package.
+
+The compatibility build compiles and runs against that exact0.169.4 package on Minecraft26.4, then requires `fabric-api >=0.169.4`. Four unit tests and packaged JAR verification pass. A fresh isolated real client reaches the main menu, the button/F8 controls cycle1→2→3→0→1 with persisted config readbacks, and Off vs Dark texture brightness checks pass. The corrected readiness detector accepts the verified Minecraft-font DME/DHE OCR ambiguity before exercising actual input; the full compatibility gate now passes.
+
+The new binary has a distinct version/name/hash. The original JAR is retained unchanged for provenance. No other mods, user launcher profiles, game versions or accounts were modified. The owner's complete modpack remains untested.
