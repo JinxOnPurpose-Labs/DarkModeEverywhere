@@ -9,5 +9,8 @@ public final class DarkModePolicy {
         int r = (color >>> 16) & 255, g = (color >>> 8) & 255, b = color & 255;
         return r < 65 && g < 65 && b < 65 ? (color & 0xff000000) | 0x00ffffff : color;
     }
+    public static boolean canShade(int mode, boolean screen, boolean overlay, boolean resourcesReady) {
+        return mode >= 1 && mode <= 3 && screen && !overlay && resourcesReady;
+    }
     private DarkModePolicy() {}
 }

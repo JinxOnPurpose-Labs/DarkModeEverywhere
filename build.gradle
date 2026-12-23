@@ -3,7 +3,7 @@ plugins {
     id 'maven-publish'
 }
 group = 'com.buuz135'
-version = '1.0.1-jinx.1'
+version = '1.0.2-jinx.1'
 base { archivesName = 'dark-mode-everywhere-fabric-26.4' }
 repositories { mavenCentral() }
 dependencies {

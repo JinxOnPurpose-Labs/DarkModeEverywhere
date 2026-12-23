@@ -32,5 +32,6 @@ public final class ShaderConfig {
             .withFragmentShader(Identifier.fromNamespaceAndPath("darkmodeeverywhere", "core/" + SHADERS[mode]))
             .build();
     }
+    public static void clear() { CACHE.clear(); }
     private ShaderConfig() {}
 }

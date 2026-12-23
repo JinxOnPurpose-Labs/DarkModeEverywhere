@@ -2,13 +2,14 @@
 """Check the actual distributable, not merely the compiler's exit code."""
 import hashlib
 import json
+import re
 import pathlib
 import struct
 import sys
 import zipfile
 
 root = pathlib.Path(__file__).resolve().parents[1]
-jar = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'build/libs/dark-mode-everywhere-fabric-26.4-1.0.1-jinx.1.jar'
+jar = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'build/libs/dark-mode-everywhere-fabric-26.4-1.0.2-jinx.1.jar'
 with zipfile.ZipFile(jar) as archive:
     assert archive.testzip() is None, 'Archive integrity failure'
     names = archive.namelist()
@@ -18,22 +19,25 @@ with zipfile.ZipFile(jar) as archive:
     assert 'META-INF/mods.toml' not in names, 'Obsolete Forge metadata must not be shipped'
     mod = json.loads(archive.read('fabric.mod.json'))
     assert mod['id'] == 'darkmodeeverywhere' and mod['environment'] == 'client'
-    profiles = {'1.0.0-jinx.1': '>=0.170.1', '1.0.1-jinx.1': '>=0.169.4'}
+    profiles = {'1.0.0-jinx.1': '>=0.170.1', '1.0.1-jinx.1': '>=0.169.4', '1.0.2-jinx.1': '>=0.169.4'}
     assert mod['version'] in profiles and jar.name.endswith('-' + mod['version'] + '.jar')
     assert mod['depends'] == {'fabricloader': '>=0.20.1', 'minecraft': '=26.4', 'java': '>=25', 'fabric-api': profiles[mod['version']]}
     assert archive.read('LICENSE_darkmodeeverywhere') == (root / 'LICENSE').read_bytes()
     mixins = json.loads(archive.read('darkmodeeverywhere.mixins.json'))
     assert mixins['required'] and mixins['injectors']['defaultRequire'] == 1
-    assert mixins['client'] == ['GameRenderMixin', 'FontMixin', 'ShaderInstanceMixin']
+    expectedMixins = ['GameRenderMixin', 'FontMixin', 'ShaderInstanceMixin']
+    if mod['version'] == '1.0.2-jinx.1': expectedMixins.append('ShaderReloadMixin')
+    assert mixins['client'] == expectedMixins
     classes = [n for n in names if n.endswith('.class')]
-    assert len(classes) == 9, classes
+    assert len(classes) == (10 if mod['version'] == '1.0.2-jinx.1' else 9), classes
+    currentVersion = re.search(r"^version = '([^']+)'", (root / 'build.gradle').read_text(), re.M).group(1)
     compared = 0
     for name in classes:
         data = archive.read(name)
         assert data[:4] == b'\xca\xfe\xba\xbe' and struct.unpack('>H', data[6:8])[0] == 69
         assert name.startswith('com/buuz135/darkmodeeverywhere/') and 'Test' not in name
         compiled = root / 'build/classes/java/main' / name
-        if compiled.exists():
+        if mod['version'] == currentVersion and compiled.exists():
             assert data == compiled.read_bytes(), 'JAR/classpath byte mismatch'
             compared += 1
     for shader in ['perfect_dark', 'less_perfect_dark', 'toasted_light']:

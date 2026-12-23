@@ -22,4 +22,18 @@ public final class DarkModePolicyTest {
         assertEquals(0xff001100, DarkModePolicy.readableText(0xff001100, false));
         assertEquals(0xffff0000, DarkModePolicy.readableText(0xffff0000, true));
     }
+    @Test void earlyLoadingAndMissingResourcesStayVanilla() {
+        for (int mode = 0; mode <= 3; mode++) {
+            for (boolean screen : new boolean[]{false, true}) {
+                for (boolean overlay : new boolean[]{false, true}) {
+                    for (boolean ready : new boolean[]{false, true}) {
+                        assertEquals(mode != 0 && screen && !overlay && ready,
+                            DarkModePolicy.canShade(mode, screen, overlay, ready));
+                    }
+                }
+            }
+        }
+        assertFalse(DarkModePolicy.canShade(-1, true, false, true));
+        assertFalse(DarkModePolicy.canShade(4, true, false, true));
+    }
 }

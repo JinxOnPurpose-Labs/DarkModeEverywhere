@@ -6,7 +6,8 @@
   "client": [
     "GameRenderMixin",
     "FontMixin",
-    "ShaderInstanceMixin"
+    "ShaderInstanceMixin",
+    "ShaderReloadMixin"
   ],
   "injectors": {
     "defaultRequire": 1

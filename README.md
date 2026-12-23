@@ -22,6 +22,8 @@ The exact experimental JAR is in [`builds/`](builds/) with its checksum. See [ve
 - **F8** cycles the same modes while a screen is open.
 - The selected mode is saved to `config/darkmodeeverywhere-26.json`.
 
+During loading overlays and shader reloads, the GUI stays vanilla until the mod's shader assets and the real resource-backed shader cache are ready. This avoids requesting custom shaders from early-loading renderers.
+
 Perfect Dark is the default on a fresh configuration. The port uses its own configuration file and does not migrate or overwrite the old mod's JSON/TOML configuration.
 
 ## What changed
@@ -62,7 +64,7 @@ On Windows:
 Output:
 
 ```text
-build/libs/dark-mode-everywhere-fabric-26.4-1.0.1-jinx.1.jar
+build/libs/dark-mode-everywhere-fabric-26.4-1.0.2-jinx.1.jar
 ```
 
 `./gradlew policyTest` runs the mode/color regression tests. `./gradlew runClient` starts an isolated development client; it is not required to use the built JAR. Minecraft assets and build dependencies are downloaded from their normal providers.
